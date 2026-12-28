@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anybody Variable", "Arial Black", sans-serif;
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-carmin: #98131c;
+  --color-noche: #1d0508;
+  --color-tiza: #fff3ee;
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@property --sala { syntax: "<color>"; inherits: false; initial-value: #98131c; }
+@property --tinta { syntax: "<color>"; inherits: true; initial-value: #fff3ee; }
+
+@layer base {
+  html { font-size: max(100%, 0.86vw); background: var(--color-carmin); scrollbar-color: #d9737a var(--color-noche); }
+  body { @apply bg-carmin font-sans text-tiza antialiased; font-size: 1.0625rem; line-height: 1.55; }
+  ::selection { background: var(--color-tiza); color: var(--color-carmin); }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  h1, h2 { font-family: var(--font-display); font-stretch: 125%; text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+.titular { font-weight: 720; font-size: clamp(2rem, 5.2vw, 4.75rem); line-height: 1.02; letter-spacing: -0.02em; }
+
+/* La sala: un foco de luz detrás del coche que toma el color de cada plano */
+.sala-viva {
+  color: var(--tinta);
+  background: radial-gradient(120% 75% at 50% 58%, color-mix(in oklab, var(--sala), white 13%), var(--sala) 48%, color-mix(in oklab, var(--sala), black 34%) 115%);
+}
+.sala-viva [data-poster] { transition: opacity 0.5s linear 0.1s; }
+.sala-viva canvas { opacity: 0; transition: opacity 0.35s linear; }
+[data-stage="ready"] canvas { opacity: 1; }
+[data-stage="ready"] [data-poster] { opacity: 0; }
+
+/* El formulario continúa en la sala de la pintura elegida */
+.sala { position: relative; background: var(--campo); color: var(--trazo); --tinta: var(--trazo); }
+.sala[data-pintura="carmin"] { --campo: #8c1019; --trazo: #fff3ee; }
+.sala[data-pintura="perla"] { --campo: #cbc7d5; --trazo: #1c1826; }
+.sala[data-pintura="grafito"] { --campo: #4a4540; --trazo: #f7f2ec; }
+.sala { transition: background-color 0.9s var(--ease-salida); }
+
+.cabecera { color: var(--tinta); transition: transform 0.5s var(--ease-salida); }
+html[data-tras="true"] .cabecera:not(:focus-within) { transform: translateY(-110%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* En monitores grandes crece todo el texto, no solo los titulares */
+@media (min-width: 1920px) { html { font-size: clamp(100%, 0.85vw, 160%); } }
